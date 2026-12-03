@@ -195,3 +195,43 @@ def test_cli_live_without_key_prints_an_error_not_a_traceback(capsys, monkeypatc
     monkeypatch.delenv("VEIN_OFFLINE")
     cli.main(["ask", "--live", CAESAR_Q])
     assert "Error: OPENROUTER_API_KEY is not set" in capsys.readouterr().out
+
+
+# --- provider errors (found on the first live run, 2026-12-03: a 429 crashed the CLI) ----------
+
+class FakeRateLimitError(Exception):
+    """Shaped like openai.RateLimitError: lives in the openai package and carries a status code."""
+    __module__ = "openai._exceptions"
+    status_code = 429
+
+
+class FailingClient:
+    def __init__(self, error):
+        def create(**kwargs):
+            raise error
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=create))
+
+
+def test_a_busy_provider_is_a_clear_error_not_a_traceback(monkeypatch, capsys):
+    go_live(monkeypatch, FailingClient(FakeRateLimitError("Provider returned error")))
+    with pytest.raises(llm.ModelUnavailable, match="429: the provider is busy"):
+        llm.generate(CAESAR_Q, load_chunks()[:1])
+    cli.main(["ask", "--live", CAESAR_Q])
+    out = capsys.readouterr().out
+    assert out.startswith("Error: model ") and "VEIN_MODEL" in out
+    assert usage_lines() == []          # nothing answered, so nothing is logged as a call
+
+
+def test_the_mcp_tool_turns_a_busy_provider_into_a_tool_error(monkeypatch):
+    from src.contracts import AskCipherDocs
+    from src.doc_tools import ToolFailure, ask_cipher_docs
+    go_live(monkeypatch, FailingClient(FakeRateLimitError("Provider returned error")))
+    monkeypatch.setenv("VEIN_LIVE", "1")
+    with pytest.raises(ToolFailure, match="not available on this server right now"):
+        ask_cipher_docs(AskCipherDocs(question=CAESAR_Q))
+
+
+def test_a_real_bug_is_not_hidden_as_a_provider_error(monkeypatch):
+    go_live(monkeypatch, FailingClient(KeyError("bug in our code")))
+    with pytest.raises(KeyError):
+        llm.generate(CAESAR_Q, load_chunks()[:1])
