@@ -34,7 +34,7 @@ items:
     question: Why is Vigenere harder to break than Caesar?
     expect: answered
     must_cite: [vigenere.md]
-    must_mention: [frequency]
+    must_mention: [frequenc]        # was "frequency": a correct answer saying "frequencies" failed (audit A2, 2026-12-03)
     why: the comparison is made in the Vigenere document
 
   - id: g4

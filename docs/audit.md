@@ -46,19 +46,23 @@ The merge button: merging was still available. `main` has no branch protection r
 
 ### A2 · Check the checker
 
-Judge model `nvidia/nemotron-3-ultra-550b-a55b:free`, answering model `recursive/flint-v1.1:free`. Five answers from the run at `TODO (team): evals/results/<date>-golden-live.json` (a run made after commit `3c09941`, which saves each judge score and reason in the result file).
+Judge model `nvidia/nemotron-3-ultra-550b-a55b:free`, answering model `recursive/flint-v1.1:free`. Five answers from the run at `evals/results/2026-12-03-1414-golden-live.json` (local, 6/10, made after commit `3c09941`, which saves each judge score and reason in the result file).
 
-How we filled this table: we read each answer against the corpus paragraphs it cites and wrote our verdict **before** opening the `judge` field of the result file.
+How we filled this table: Saba (@Izmirku) read each answer next to the corpus paragraph it cites and wrote the verdict **before** seeing the judge's scores. The reasons are his, lightly shortened. TODO (team): Nika adds her own verdicts or confirms these.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
-| TODO | TODO (team) | | | |
-| TODO | TODO (team) | | | |
-| TODO | TODO (team) | | | |
-| TODO | TODO (team) | | | |
-| TODO | TODO (team) | | | |
+| g1 | pass: answered correctly, cited the correct source | 1.00 | The answer directly matches the description in source [1]. | yes |
+| g2 | pass: the answer is right and cites the correct source | 1.00 | The answer correctly identifies rail fence as a transposition cipher, supported by source [1]. | yes |
+| g3 | pass: the answer was correct; it was flagged as a fail only because it did not contain the word "frequency" exactly (it says "frequencies") | TODO | TODO: the judge was not called in the run, because the code check failed first; scored separately on the same answer and sources | TODO |
+| g4 | pass: correct answer, cites the correct source | 1.00 | The answer directly matches the content of source [1], which states that the keyword repeats along the message, causing the same plain letter to encrypt to different cipher letters. | yes |
+| g10 | pass: answered correctly, the answer reflects the source | 1.00 | The answer accurately reflects the source's explanation of the Vigenère keyword's function. | yes |
 
-**Agreement:** `TODO` of 5. If 3 or fewer: the rubric line we changed in `evals/judge.py`, and the agreement after the change.
+**Agreement:** `TODO` of 5 (4 of 4 so far).
+
+**What this taught us: the checker that was wrong was ours, not the judge.** In this run g3 failed the code check `must_mention: frequency` although the answer was right: it says "letter frequencies are flattened", and "frequencies" does not contain "frequency". The judge never saw it, because it only reads answers that passed the code checks. We changed the check to `frequenc` (commit on PR #5), which accepts "frequency" and "frequencies" and still fails an answer that gives another reason. The question itself did not change.
+
+**The gate is flaky at 0.70.** Three runs of the same code: 7/10 (local), 7/10 (CI, green run), 6/10 (this run). The g3 check caused the drop, but the deeper problem is the margin: with g6, g7 and g8 failing in every run, one more failure of any kind turns the gate red. Raising the pass rate by fixing retrieval (A4) is the real fix; lowering the threshold is not an option.
 
 ### A3 · The set
 
