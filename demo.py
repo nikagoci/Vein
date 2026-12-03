@@ -16,7 +16,7 @@ MENU = """
  4  Caesar brute force (try all 25 shifts)
  5  Ask a question  (answers from data/corpus with citations, or refuses)
  6  Run unit tests
- 7  Run golden set  (writes a result file in evals/results/)
+ 7  Run golden set  (10 questions; writes a result file in evals/results/)
  8  Show usage log  (last 10 lines)
  9  Quit
 """
@@ -96,7 +96,8 @@ ACTIONS = {
     "4": brute,
     "5": ask_loop,
     "6": lambda: run(["-m", "pytest", "-q"]),
-    "7": lambda: run(["evals/run_golden.py"]),
+    # live model + judge with VEIN_LIVE=1 (needs OPENROUTER_API_KEY); otherwise free, no model
+    "7": lambda: run(["-m", "evals.run_golden"] + ([] if os.environ.get("VEIN_LIVE") == "1" else ["--extractive"])),
     "8": show_log,
 }
 
