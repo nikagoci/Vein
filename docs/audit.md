@@ -54,11 +54,11 @@ How we filled this table: Saba (@Izmirku) read each answer next to the corpus pa
 |---|---|---|---|---|
 | g1 | pass: answered correctly, cited the correct source | 1.00 | The answer directly matches the description in source [1]. | yes |
 | g2 | pass: the answer is right and cites the correct source | 1.00 | The answer correctly identifies rail fence as a transposition cipher, supported by source [1]. | yes |
-| g3 | pass: the answer was correct; it was flagged as a fail only because it did not contain the word "frequency" exactly (it says "frequencies") | TODO | TODO: the judge was not called in the run, because the code check failed first; scored separately on the same answer and sources | TODO |
+| g3 | pass: the answer was correct; it was flagged as a fail only because it did not contain the word "frequency" exactly (it says "frequencies") | not scored | The judge was not called: it only reads answers that passed the code checks, and this one failed `must_mention` first. We did not score it separately (the free daily limit was used up). | — |
 | g4 | pass: correct answer, cites the correct source | 1.00 | The answer directly matches the content of source [1], which states that the keyword repeats along the message, causing the same plain letter to encrypt to different cipher letters. | yes |
 | g10 | pass: answered correctly, the answer reflects the source | 1.00 | The answer accurately reflects the source's explanation of the Vigenère keyword's function. | yes |
 
-**Agreement:** `TODO` of 5 (4 of 4 so far).
+**Agreement:** 4 of the 4 answers the judge scored (g1, g2, g4, g10: all 1.00, all pass by us). On g3 the disagreement was between us and our own code check, not the judge; see below.
 
 **What this taught us: the checker that was wrong was ours, not the judge.** In this run g3 failed the code check `must_mention: frequency` although the answer was right: it says "letter frequencies are flattened", and "frequencies" does not contain "frequency". The judge never saw it, because it only reads answers that passed the code checks. We changed the check to `frequenc` (commit on PR #5), which accepts "frequency" and "frequencies" and still fails an answer that gives another reason. The question itself did not change.
 
