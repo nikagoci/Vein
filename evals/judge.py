@@ -5,7 +5,7 @@ narrow question, and it never sees an answer that already failed a code check (s
 evals/run_golden.py). Every judge call is logged in logs/usage.jsonl with kind "judge".
 
 The judge is a different model family from the one that writes the answers (decision 0004):
-answers come from Google's Gemma (src/llm.py DEFAULT_MODEL), the judge is NVIDIA's Nemotron.
+answers come from Recursive's Flint (src/llm.py DEFAULT_MODEL), the judge is NVIDIA's Nemotron.
 Both are free OpenRouter models. Override with VEIN_JUDGE_MODEL.
 """
 from __future__ import annotations

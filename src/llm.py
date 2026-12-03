@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # Free OpenRouter models (no credit needed), decision 0004. Override with VEIN_MODEL.
-DEFAULT_MODEL = "google/gemma-4-31b-it:free"
+DEFAULT_MODEL = "recursive/flint-v1.1:free"
 PAID_REFERENCE_MODEL = "google/gemini-3.8-flash"   # used only to estimate what a paid run would cost
 FAKE_MODEL = "offline/fake"
 MAX_RETRIES = 3        # the openai SDK retries 408/409/429/5xx and dropped connections with backoff
