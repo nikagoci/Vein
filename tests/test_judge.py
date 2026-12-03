@@ -118,3 +118,14 @@ def test_extractive_mode_never_calls_a_model(monkeypatch, tmp_path, flag):
     run_golden.main(["--extractive", *flag])
     report = yaml.safe_load(next(tmp_path.glob("*.json")).read_text())
     assert report["mode"] == "extractive" and report["judge_model"] is None and report["usage"] == {}
+
+
+def test_every_judge_score_is_kept_in_the_result_file(monkeypatch, tmp_path):
+    """Audit A2 compares our own verdicts with the judge's, so its score and reason are saved."""
+    monkeypatch.setattr(run_golden, "RESULTS", tmp_path)
+    monkeypatch.setattr(run_golden, "ANSWER_LOG", tmp_path / "golden.jsonl")
+    report = run_golden.run(ask=lambda q, live=True: GOOD if "Caesar" in q else REFUSED,
+                            judge=a_judge(0.8, "supported by [1]"))
+    rows = {r["id"]: r for r in report["items"]}
+    assert rows["g1"]["judge"] == {"score": 0.8, "reason": "supported by [1]"}
+    assert rows["g5"]["judge"] is None                             # a refusal is never judged

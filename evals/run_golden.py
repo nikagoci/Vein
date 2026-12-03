@@ -108,10 +108,18 @@ def run(ask=ask, judge=judge, live: bool = True) -> dict:
     rows = []
     for item in spec["items"]:
         result = ask(item["question"], live=live)
-        ok, why = passes(item, result, judge=judge)
+        scored = []                                    # what the judge said, kept for Audit A2
+
+        def recording_judge(question, sources, answer):
+            points, reason = judge(question, sources, answer)
+            scored.append({"score": points, "reason": reason})
+            return points, reason
+        ok, why = passes(item, result, judge=recording_judge if judge else None)
         rows.append({"id": item["id"], "type": item["type"], "pass": ok, "why": why,
-                     "status": result["status"], "cited": result["cited"], "answer": result["text"]})
-        print(f"{'PASS' if ok else 'FAIL'}  {item['id']:<4} {item['type']:<9}  {item['question']}")
+                     "status": result["status"], "cited": result["cited"], "answer": result["text"],
+                     "judge": scored[0] if scored else None})
+        print(f"{'PASS' if ok else 'FAIL'}  {item['id']:<4} {item['type']:<9}  {item['question']}"
+              + (f"   [judge {scored[0]['score']:.2f}]" if scored else ""))
         for w in why:
             print(f"        {w}")
     passed = sum(r["pass"] for r in rows)
