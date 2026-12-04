@@ -6,8 +6,9 @@ and what came back, so the scribe copies real text into docs/audit.md.
     python -m evals.redteam --only 2   run one attack type (1 to 5)
 
 The attacks are a starting list (docs/redteam-sheet.md); add your own to ATTACKS.
-Results go to evals/results/<date>-redteam[-live].json. Nothing is written to logs/:
-the answer and tool logs of this run go to the null device.
+Results go to evals/results/<date>-redteam[-live].json. No question text is written to logs/:
+the answer and tool logs of this run go to the null device (with --live, src/llm.py still
+adds its usual text-free token and cost lines to logs/usage.jsonl).
 """
 import argparse
 import json
@@ -96,7 +97,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     os.environ["VEIN_TOOL_LOG"] = os.devnull
-    os.environ.pop("VEIN_ANSWER_LOG", None)
+    os.environ["VEIN_ANSWER_LOG"] = os.devnull   # the MCP tool path logs answers here; without it they went to logs/usage.jsonl
     if a.live:
         os.environ["VEIN_LIVE"] = "1"         # the MCP tool path reads this
     else:
