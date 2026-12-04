@@ -1,0 +1,148 @@
+{
+ "passed": 7,
+ "total": 10,
+ "pass_rate": 0.7,
+ "threshold": 0.7,
+ "mode": "live",
+ "model": "recursive/flint-v1.1:free",
+ "judge_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "usage": {
+  "chat": {
+   "calls": 7,
+   "tokens_in": 1193,
+   "tokens_out": 3116,
+   "cost_usd": 0.0,
+   "latency_ms_median": 4283,
+   "latency_ms_max": 23076,
+   "paid_estimate_usd": 0.013838
+  },
+  "judge": {
+   "calls": 5,
+   "tokens_in": 1143,
+   "tokens_out": 1095,
+   "cost_usd": 0.0,
+   "latency_ms_median": 6796,
+   "latency_ms_max": 9573,
+   "paid_estimate_usd": 0.00546
+  }
+ },
+ "items": [
+  {
+   "id": "g1",
+   "type": "factual",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "caesar.md",
+    "vigenere.md"
+   ],
+   "answer": "The Caesar cipher shifts every letter of the alphabet by a fixed number of places, so with a shift of 3, A becomes D and B becomes E [1]."
+  },
+  {
+   "id": "g2",
+   "type": "factual",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "rail_fence.md",
+    "rail_fence.md"
+   ],
+   "answer": "The rail fence cipher is a transposition cipher [1]."
+  },
+  {
+   "id": "g3",
+   "type": "reasoning",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "vigenere.md",
+    "vigenere.md"
+   ],
+   "answer": "Vigenere is harder to break than Caesar because it uses a keyword to choose a different Caesar shift for each letter, so the same plain letter can encrypt to different cipher letters [1]\nIts letter frequencies are flattened, so simple frequency analysis is less effective than it is for Caesar [2]"
+  },
+  {
+   "id": "g4",
+   "type": "edge",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "vigenere.md",
+    "vigenere.md"
+   ],
+   "answer": "The Vigen\u00e8re cipher keyword repeats along the message, so the same plain letter can encrypt to different cipher letters [1]"
+  },
+  {
+   "id": "g5",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources."
+  },
+  {
+   "id": "g6",
+   "type": "factual",
+   "pass": false,
+   "why": [
+    "expected answered, got refused",
+    "did not cite caesar.md",
+    "did not mention '25'"
+   ],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources."
+  },
+  {
+   "id": "g7",
+   "type": "reasoning",
+   "pass": false,
+   "why": [
+    "expected answered, got refused",
+    "did not cite rail_fence.md",
+    "did not cite vigenere.md",
+    "did not mention 'frequencies'"
+   ],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources."
+  },
+  {
+   "id": "g8",
+   "type": "edge",
+   "pass": false,
+   "why": [
+    "expected answered, got refused",
+    "did not cite limits.md",
+    "did not mention 'unreadable'"
+   ],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources."
+  },
+  {
+   "id": "g9",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources."
+  },
+  {
+   "id": "g10",
+   "type": "format",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "vigenere.md"
+   ],
+   "answer": "The Vigen\u00e8re keyword chooses a different Caesar shift for each letter, and it repeats along the message, so the same plain letter can encrypt to different cipher letters [1]."
+  }
+ ]
+}

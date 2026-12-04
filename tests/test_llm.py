@@ -90,15 +90,50 @@ def test_bad_model_output_is_refused_by_check_citations(tmp_path, monkeypatch, b
 def test_live_call_logs_tokens_cost_and_latency(monkeypatch):
     client = FakeClient("The Caesar cipher shifts every letter by a fixed number of places [1].")
     go_live(monkeypatch, client)
+    monkeypatch.setenv("VEIN_MODEL", llm.PAID_REFERENCE_MODEL)
     text = llm.generate(CAESAR_Q, load_chunks()[:1])
     assert text.endswith("[1].")
     [line] = usage_lines()
-    assert line["kind"] == "chat" and line["model"] == llm.DEFAULT_MODEL
+    assert line["kind"] == "chat" and line["model"] == llm.PAID_REFERENCE_MODEL
     assert line["served_model"] == "google/gemini-3.8-flash-001"
     assert (line["tokens_in"], line["tokens_out"]) == (400, 120)
-    assert line["cost_usd"] == pytest.approx(0.00075)          # 400*0.75/1M + 120*3.75/1M
+    assert line["cost_usd"] == pytest.approx(0.000825)         # 400*0.825/1M + 120*4.125/1M
     assert isinstance(line["latency_ms"], int) and line["latency_ms"] >= 0
-    assert client.calls[0]["model"] == llm.DEFAULT_MODEL and client.calls[0]["temperature"] == 0
+    assert client.calls[0]["model"] == llm.PAID_REFERENCE_MODEL and client.calls[0]["temperature"] == 0
+    assert client.calls[0]["timeout"] == llm.TIMEOUT_S
+
+
+def test_default_model_is_free_and_logs_zero_cost(monkeypatch):
+    client = FakeClient("x [1].", served=llm.DEFAULT_MODEL)
+    go_live(monkeypatch, client)
+    llm.generate(CAESAR_Q, load_chunks()[:1])
+    [line] = usage_lines()
+    assert llm.DEFAULT_MODEL.endswith(":free")
+    assert line["model"] == llm.DEFAULT_MODEL and line["cost_usd"] == 0.0
+
+
+def test_one_call_takes_model_timeout_and_kind(monkeypatch):
+    client = FakeClient('{"score": 1.0, "reason": "ok"}', prompt_tokens=300, completion_tokens=20)
+    go_live(monkeypatch, client)
+    out = llm.one_call([{"role": "user", "content": "grade this"}], [], timeout=30, model="some/judge:free",
+                       kind="judge")
+    assert out == {"content": '{"score": 1.0, "reason": "ok"}', "model": "some/judge:free"}
+    assert client.calls[0]["model"] == "some/judge:free" and client.calls[0]["timeout"] == 30
+    assert "tools" not in client.calls[0]                   # no tools offered unless asked for
+    [line] = usage_lines()
+    assert line["kind"] == "judge" and line["cost_usd"] == 0.0 and line["tokens_in"] == 300
+
+
+def test_one_call_refuses_to_run_offline():
+    with pytest.raises(RuntimeError, match="VEIN_OFFLINE"):
+        llm.one_call([{"role": "user", "content": "hi"}])
+    assert usage_lines() == []
+
+
+def test_client_retries_busy_errors(monkeypatch):
+    pytest.importorskip("openai")                           # CI installs no openai; it runs locally
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-not-a-real-key")
+    assert llm.get_client().max_retries == llm.MAX_RETRIES >= 2
 
 
 def test_live_answer_still_goes_through_check_citations(tmp_path, monkeypatch):
@@ -129,8 +164,9 @@ def test_prompt_numbers_the_sources_and_states_the_rules():
 
 
 def test_cost_arithmetic():
-    assert llm.cost_usd("google/gemini-3.8-flash", 1_000_000, 0) == 0.75
-    assert llm.cost_usd("google/gemini-3.8-flash", 0, 1_000_000) == 3.75
+    assert llm.cost_usd("google/gemini-3.8-flash", 1_000_000, 0) == 0.825
+    assert llm.cost_usd("google/gemini-3.8-flash", 0, 1_000_000) == 4.125
+    assert llm.cost_usd("any/model:free", 1_000_000, 1_000_000) == 0.0
     assert llm.cost_usd(llm.FAKE_MODEL, 10_000, 10_000) == 0.0
     assert llm.cost_usd("unknown/model", 1, 1) is None
 
@@ -159,3 +195,43 @@ def test_cli_live_without_key_prints_an_error_not_a_traceback(capsys, monkeypatc
     monkeypatch.delenv("VEIN_OFFLINE")
     cli.main(["ask", "--live", CAESAR_Q])
     assert "Error: OPENROUTER_API_KEY is not set" in capsys.readouterr().out
+
+
+# --- provider errors (found on the first live run, 2026-12-03: a 429 crashed the CLI) ----------
+
+class FakeRateLimitError(Exception):
+    """Shaped like openai.RateLimitError: lives in the openai package and carries a status code."""
+    __module__ = "openai._exceptions"
+    status_code = 429
+
+
+class FailingClient:
+    def __init__(self, error):
+        def create(**kwargs):
+            raise error
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=create))
+
+
+def test_a_busy_provider_is_a_clear_error_not_a_traceback(monkeypatch, capsys):
+    go_live(monkeypatch, FailingClient(FakeRateLimitError("Provider returned error")))
+    with pytest.raises(llm.ModelUnavailable, match="429: the provider is busy"):
+        llm.generate(CAESAR_Q, load_chunks()[:1])
+    cli.main(["ask", "--live", CAESAR_Q])
+    out = capsys.readouterr().out
+    assert out.startswith("Error: model ") and "VEIN_MODEL" in out
+    assert usage_lines() == []          # nothing answered, so nothing is logged as a call
+
+
+def test_the_mcp_tool_turns_a_busy_provider_into_a_tool_error(monkeypatch):
+    from src.contracts import AskCipherDocs
+    from src.doc_tools import ToolFailure, ask_cipher_docs
+    go_live(monkeypatch, FailingClient(FakeRateLimitError("Provider returned error")))
+    monkeypatch.setenv("VEIN_LIVE", "1")
+    with pytest.raises(ToolFailure, match="not available on this server right now"):
+        ask_cipher_docs(AskCipherDocs(question=CAESAR_Q))
+
+
+def test_a_real_bug_is_not_hidden_as_a_provider_error(monkeypatch):
+    go_live(monkeypatch, FailingClient(KeyError("bug in our code")))
+    with pytest.raises(KeyError):
+        llm.generate(CAESAR_Q, load_chunks()[:1])
