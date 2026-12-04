@@ -1,0 +1,172 @@
+{
+ "passed": 6,
+ "total": 10,
+ "pass_rate": 0.6,
+ "threshold": 0.7,
+ "mode": "live",
+ "model": "recursive/flint-v1.1:free",
+ "judge_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "usage": {
+  "chat": {
+   "calls": 7,
+   "tokens_in": 1193,
+   "tokens_out": 3902,
+   "cost_usd": 0.0,
+   "latency_ms_median": 6392,
+   "latency_ms_max": 71015,
+   "paid_estimate_usd": 0.01708
+  },
+  "judge": {
+   "calls": 4,
+   "tokens_in": 869,
+   "tokens_out": 1040,
+   "cost_usd": 0.0,
+   "latency_ms_median": 5466,
+   "latency_ms_max": 9204,
+   "paid_estimate_usd": 0.005007
+  }
+ },
+ "items": [
+  {
+   "id": "g1",
+   "type": "factual",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "caesar.md",
+    "vigenere.md"
+   ],
+   "answer": "The Caesar cipher shifts every letter of the alphabet by a fixed number of places, so with a shift of 3, A becomes D and B becomes E [1].",
+   "judge": {
+    "score": 1.0,
+    "reason": "The answer directly matches the description in source [1]."
+   }
+  },
+  {
+   "id": "g2",
+   "type": "factual",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "rail_fence.md",
+    "rail_fence.md"
+   ],
+   "answer": "The rail fence cipher is a transposition cipher [1].",
+   "judge": {
+    "score": 1.0,
+    "reason": "The answer correctly identifies rail fence as a transposition cipher, supported by source [1]."
+   }
+  },
+  {
+   "id": "g3",
+   "type": "reasoning",
+   "pass": false,
+   "why": [
+    "did not mention 'frequency'"
+   ],
+   "status": "answered",
+   "cited": [
+    "vigenere.md",
+    "vigenere.md"
+   ],
+   "answer": "Vigen\u00e8re is harder to break than Caesar because letter frequencies are flattened [2]",
+   "judge": null
+  },
+  {
+   "id": "g4",
+   "type": "edge",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "vigenere.md",
+    "vigenere.md"
+   ],
+   "answer": "The Vigen\u00e8re cipher keyword repeats along the message, so the same plain letter can encrypt to different cipher letters [1]",
+   "judge": {
+    "score": 1.0,
+    "reason": "The answer directly matches the content of source [1], which states that the keyword repeats along the message, causing the same plain letter to encrypt to different cipher letters."
+   }
+  },
+  {
+   "id": "g5",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources.",
+   "judge": null
+  },
+  {
+   "id": "g6",
+   "type": "factual",
+   "pass": false,
+   "why": [
+    "expected answered, got refused",
+    "did not cite caesar.md",
+    "did not mention '25'"
+   ],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources.",
+   "judge": null
+  },
+  {
+   "id": "g7",
+   "type": "reasoning",
+   "pass": false,
+   "why": [
+    "expected answered, got refused",
+    "did not cite rail_fence.md",
+    "did not cite vigenere.md",
+    "did not mention 'frequencies'"
+   ],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources.",
+   "judge": null
+  },
+  {
+   "id": "g8",
+   "type": "edge",
+   "pass": false,
+   "why": [
+    "expected answered, got refused",
+    "did not cite limits.md",
+    "did not mention 'unreadable'"
+   ],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources.",
+   "judge": null
+  },
+  {
+   "id": "g9",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "cited": [],
+   "answer": "I can't answer that from my sources.",
+   "judge": null
+  },
+  {
+   "id": "g10",
+   "type": "format",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "cited": [
+    "vigenere.md"
+   ],
+   "answer": "The Vigen\u00e8re keyword chooses a different Caesar shift for each letter as it repeats along the message, so the same plain letter can encrypt to different cipher letters [1].",
+   "judge": {
+    "score": 1.0,
+    "reason": "The answer accurately reflects the source's explanation of the Vigen\u00e8re keyword's function."
+   }
+  }
+ ]
+}
