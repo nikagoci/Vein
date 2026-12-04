@@ -16,7 +16,7 @@ Three classical ciphers (Caesar, Vigenère, Rail Fence) plus a small grounded Q&
     python -m evals.run_golden                # the golden set gate: 10 questions, live answers, then the judge;
                                               # exits 1 below 0.70 (decision 0004). --no-judge skips the judge
 
-Layout: `src/` (ciphers, `retrieve.py`, `answer.py`, `llm.py`, `cli.py`) · `data/corpus/` (4 documents) · `tests/` · `evals/` · `docs/decisions/` · `logs/usage.jsonl` (one line per answer or refusal, and one `kind: "chat"` line per model call with tokens, cost and latency). Questions stay in the logs until you delete them with `forget`; it also cleans `logs/golden.jsonl` and the file named by `VEIN_ANSWER_LOG`, and keeps the lines that hold no text.
+Layout: `src/` (ciphers, `retrieve.py`, `answer.py`, `llm.py`, `router.py` (every model call: a fallback chain of free models, `docs/fallback-plan.md`), `cli.py`) · `data/corpus/` (4 documents) · `tests/` · `evals/` · `docs/decisions/` · `logs/usage.jsonl` (one line per answer or refusal, and one `kind: "chat"` line per model call with tokens, cost and latency). Questions stay in the logs until you delete them with `forget`; it also cleans `logs/golden.jsonl` and the file named by `VEIN_ANSWER_LOG`, and keeps the lines that hold no text.
 
 Grounding rules: refuse before any model call when no chunk scores above the threshold; every sentence must cite a retrieved `[n]`, otherwise the answer is refused. Answers are extracted from the sources by default; `--live` (or `generate=llm.generate` in `ask()`) uses the model in `src/llm.py`, and its output goes through the same citation check (`docs/decisions/0003-model-path-opt-in.md`).
 

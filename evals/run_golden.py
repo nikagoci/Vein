@@ -24,7 +24,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # also works as python evals/run_golden.py
 from evals.judge import JUDGE_MODEL, THRESHOLD, judge  # noqa: E402
-from src import llm  # noqa: E402
+from src import llm, router  # noqa: E402
 from src.answer import ask as vein_ask  # noqa: E402
 from src.retrieve import ROOT  # noqa: E402
 
@@ -83,8 +83,9 @@ def usage_since(offset: int) -> dict:
         if "kind" not in d:
             continue
         k = out.setdefault(d["kind"], {"calls": 0, "tokens_in": 0, "tokens_out": 0, "latency_ms": [],
-                                       "cost_usd": 0.0})
+                                       "cost_usd": 0.0, "models": {}})
         k["calls"] += 1
+        k["models"][d["model"]] = k["models"].get(d["model"], 0) + 1     # who answered: the router can fall back
         k["tokens_in"] += d["tokens_in"]
         k["tokens_out"] += d["tokens_out"]
         k["latency_ms"].append(d["latency_ms"])
@@ -128,6 +129,9 @@ def run(ask=ask, judge=judge, live: bool = True) -> dict:
               "threshold": spec["threshold"], "mode": mode,
               "model": llm.model_name() if live else "none",
               "judge_model": JUDGE_MODEL if judge else None,
+              # the chains in src/router.py; usage.<kind>.models says which model actually answered
+              "answer_chain": router.chain("answer") if live else None,
+              "judge_chain": router.judge_chain() if judge else None,
               "usage": usage_since(offset), "items": rows}
     RESULTS.mkdir(parents=True, exist_ok=True)
     out = RESULTS / f"{datetime.now():%Y-%m-%d-%H%M}-golden-{mode}{'' if judge else '-nojudge'}.json"
@@ -135,7 +139,7 @@ def run(ask=ask, judge=judge, live: bool = True) -> dict:
     print(f"\n{passed}/{len(rows)} passed · pass rate {report['pass_rate']:.2f} · threshold {spec['threshold']}"
           f" · {mode} · model {report['model']} · judge {report['judge_model']}")
     for kind, u in report["usage"].items():
-        print(f"  {kind}: {u['calls']} calls, {u['tokens_in']} tokens in / {u['tokens_out']} out, "
+        print(f"  {kind}: {u['calls']} calls ({', '.join(f'{m} x{n}' for m, n in u['models'].items())}), {u['tokens_in']} tokens in / {u['tokens_out']} out, "
               f"median {u['latency_ms_median']} ms, cost ${u['cost_usd']} "
               f"(on {llm.PAID_REFERENCE_MODEL}: ${u['paid_estimate_usd']})")
     print(f"  -> {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
