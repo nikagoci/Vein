@@ -8,10 +8,15 @@ from .retrieve import ROOT, load_chunks, retrieve
 THRESHOLD = 0.3
 REFUSAL = "I can't answer that from my sources."
 
+# A new sentence starts after . ! or ?, at every line break, and after a
+# citation that is followed by a capital letter ("claim [1] Next claim").
+# Splitting only at "." let an uncited claim hide behind a cited one (Audit B2).
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|\s*\n\s*|(?<=\])\s+(?=[A-Z])")
+
 
 def check_citations(answer, n_sources):
     """Every sentence must cite [n]; every n must be a retrieved source."""
-    sentences = [s for s in re.split(r"(?<=\.)\s+", answer.strip()) if s]
+    sentences = [s for s in _SENTENCE_BREAK.split(answer.strip()) if s.strip()]
     if not sentences:
         return False, "empty answer"
     for s in sentences:
