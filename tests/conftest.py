@@ -17,3 +17,7 @@ def no_real_model(monkeypatch, tmp_path):
     monkeypatch.setenv("VEIN_ANSWER_LOG", str(tmp_path / "answers.jsonl"))   # src/doc_tools.py
     monkeypatch.delenv("VEIN_LIVE", raising=False)
     monkeypatch.setattr(llm, "_client", None)
+    monkeypatch.setenv("ROUTER_LOG", str(tmp_path / "router.jsonl"))         # src/router.py
+    monkeypatch.setenv("VEIN_MIN_INTERVAL_S", "0")                           # no pacing in tests
+    monkeypatch.delenv("VEIN_MODEL", raising=False)
+    monkeypatch.delenv("VEIN_JUDGE_MODEL", raising=False)

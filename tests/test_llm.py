@@ -100,7 +100,8 @@ def test_live_call_logs_tokens_cost_and_latency(monkeypatch):
     assert line["cost_usd"] == pytest.approx(0.000825)         # 400*0.825/1M + 120*4.125/1M
     assert isinstance(line["latency_ms"], int) and line["latency_ms"] >= 0
     assert client.calls[0]["model"] == llm.PAID_REFERENCE_MODEL and client.calls[0]["temperature"] == 0
-    assert client.calls[0]["timeout"] == llm.TIMEOUT_S
+    from src import router
+    assert client.calls[0]["timeout"] == router.TIMEOUT_S      # one model's limit is set by the router
 
 
 def test_default_model_is_free_and_logs_zero_cost(monkeypatch):
@@ -133,7 +134,8 @@ def test_one_call_refuses_to_run_offline():
 def test_client_retries_busy_errors(monkeypatch):
     pytest.importorskip("openai")                           # CI installs no openai; it runs locally
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-not-a-real-key")
-    assert llm.get_client().max_retries == llm.MAX_RETRIES >= 2
+    # one SDK retry, then src/router.py moves to the next model (tests/test_router.py)
+    assert llm.get_client().max_retries == llm.MAX_RETRIES >= 1
 
 
 def test_live_answer_still_goes_through_check_citations(tmp_path, monkeypatch):
