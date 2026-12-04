@@ -141,11 +141,16 @@ FAILED tests/test_answer.py::test_injected_uncited_line_never_reaches_the_user -
 
 ### B3 · Personal data
 
-Draft from the code on 2026-12-03, to be checked after Lab 10. Vein has no accounts, so it stores no names or user ids, but it does store what people type:
+Checked against the code on 2026-12-04. Vein has no accounts, so it stores no names or user ids, but it does store what people type:
 
-- **`logs/usage.jsonl`**: one line per answer or refusal with the full question text, a timestamp, the outcome, the reason and the top score, written by `_log()` in `src/answer.py` (line 34), plus one line per model call with tokens, cost and latency (no text), written by `log_usage()` in `src/llm.py`. The MCP tool writes the same answer lines to the file named by `VEIN_ANSWER_LOG`.
+- **`logs/usage.jsonl`**: one line per answer or refusal with the full question text, a timestamp, the outcome, the reason and the top score, written by `_log()` in `src/answer.py` (line 44, `f.write`), plus one line per model call with tokens, cost and latency (no text), written by `log_usage()` in `src/llm.py`. The MCP tool writes the same answer lines to the file named by `VEIN_ANSWER_LOG`.
 - **`logs/golden.jsonl`**: the same answer lines for golden-set runs (`evals/run_golden.py`).
 - **`logs/tools.jsonl`**: one line per tool call with the tool name, outcome, latency, the length of the arguments and a 12-character hash of the caller; never the question text (`_log()` in `src/act.py`).
-- **How long:** forever. No line of code deletes or rotates these files.
-- **How a user deletes it:** there is no way today other than editing the files by hand on the machine that runs Vein.
-- **Known problem:** `logs/usage.jsonl` and `logs/golden.jsonl` are tracked by git, and `.gitignore` does not list them (it lists only `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/` and `.env`). A question typed by anyone running Vein from a clone can end up in a commit, and anyone who clones the repo can read it. Today they hold only our own golden-set questions.
+- **How long:** until the user deletes it. `_log()` only appends; no code deletes or rotates these files on a timer. The only code that removes a line is `forget()` in `src/answer.py` (line 83).
+- **How a user deletes it**, on the machine that runs Vein, from the repo folder:
+  1. One question: `python -m src.cli forget "How does the Caesar cipher work?"` (the question as typed; case and spaces at the ends do not matter).
+  2. Everything: `python -m src.cli forget --all`.
+  3. Vein prints `Deleted <n> logged question line(s) from: ...` with the files it cleaned: `logs/usage.jsonl`, `logs/golden.jsonl` and, if set, `VEIN_ANSWER_LOG`. Model-call lines (tokens, cost, latency, no text) and `logs/tools.jsonl` (no text) are kept.
+  
+  What the command does is tested in `tests/test_forget.py` (one question removed and the others kept; `--all` keeps the text-free lines; the CLI cleans `VEIN_ANSWER_LOG`).
+- **Known problem, not fixed yet:** `logs/usage.jsonl` and `logs/golden.jsonl` are tracked by git, and `.gitignore` does not list them (it lists only `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/` and `.env`). A question typed by anyone running Vein from a clone can end up in a commit, and anyone who clones the repo can read it. Today they hold only our own golden-set questions. `forget` cleans the files on one machine, but a question already committed stays in git history.
