@@ -62,3 +62,39 @@ def ask(question, chunks=None, k=2, generate=None, log_path=None, threshold=None
     _log(log_path, question, True, "ok", top, "none" if generate is None else "hook")
     return {"answer": text, "grounded": True, "reason": "ok",
             "citations": [{"n": i, "source": h["source"]} for i, h in enumerate(hits, 1)]}
+
+
+def answer_logs():
+    """Every file Vein writes question text to (Audit B3)."""
+    import os
+    paths = [ROOT / "logs" / "usage.jsonl", ROOT / "logs" / "golden.jsonl"]
+    if os.environ.get("VEIN_ANSWER_LOG"):
+        paths.append(Path(os.environ["VEIN_ANSWER_LOG"]))
+    return paths
+
+
+def forget(question=None, everything=False, paths=None):
+    """Delete logged questions. With `question`, remove the lines whose question
+    matches it (case and surrounding spaces ignored); with `everything`, remove
+    every line that holds a question. Lines without question text (model-call
+    tokens, cost, latency) are kept. Returns how many lines were removed."""
+    if (question is None) == (not everything):
+        raise ValueError("give a question or everything=True, not both")
+    want = question.strip().casefold() if question is not None else None
+    removed = 0
+    for p in (paths if paths is not None else answer_logs()):
+        p = Path(p)
+        if not p.exists():
+            continue
+        keep = []
+        for raw in p.read_text(encoding="utf-8").splitlines():
+            try:
+                q = json.loads(raw).get("question")
+            except (ValueError, AttributeError):
+                q = None
+            if q is not None and (everything or q.strip().casefold() == want):
+                removed += 1
+            else:
+                keep.append(raw)
+        p.write_text("".join(line + "\n" for line in keep), encoding="utf-8")
+    return removed
