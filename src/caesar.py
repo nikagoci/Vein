@@ -1,6 +1,9 @@
 
 
 ALPHABET = "abcdefghijklmnopqrstuvwxyz"
+# Only the 26 letters a-z and A-Z are shifted. Everything else (é, ß, ü, Georgian, digits,
+# spaces) passes through unchanged, so decrypt(encrypt(text)) == text for any text.
+# Before, "é".islower() is True but "é" is not in ALPHABET, so "café" crashed.
 
 
 def encrypt(text, shift):
@@ -9,9 +12,9 @@ def encrypt(text, shift):
     shift %= 26
     out = ""
     for ch in text:
-        if ch.islower():
+        if ch in ALPHABET:
             out += ALPHABET[(ALPHABET.index(ch) + shift) % 26]
-        elif ch.isupper():
+        elif ch in ALPHABET.upper():
             out += ALPHABET[(ALPHABET.index(ch.lower()) + shift) % 26].upper()
         else:
             out += ch
