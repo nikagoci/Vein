@@ -129,4 +129,4 @@ Draft from the code on 2026-12-03, to be checked after Lab 10. Vein has no accou
 - **`logs/tools.jsonl`**: one line per tool call with the tool name, outcome, latency, the length of the arguments and a 12-character hash of the caller; never the question text (`_log()` in `src/act.py`).
 - **How long:** forever. No line of code deletes or rotates these files.
 - **How a user deletes it:** there is no way today other than editing the files by hand on the machine that runs Vein.
-- **Known problem:** `logs/usage.jsonl` and `logs/golden.jsonl` are listed in `.gitignore` but were committed before that rule existed, so git still tracks them; a question typed by anyone running Vein from a clone can end up in a commit. Today they hold only our own golden-set questions.
+- **Known problem:** `logs/usage.jsonl` and `logs/golden.jsonl` are tracked by git, and `.gitignore` does not list them (it lists only `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/` and `.env`). A question typed by anyone running Vein from a clone can end up in a commit, and anyone who clones the repo can read it. Today they hold only our own golden-set questions.
