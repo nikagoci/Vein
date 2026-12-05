@@ -2,7 +2,7 @@
 
 **Team:** Vein · **Members:** @nikagoci, @Izmirku · **Repo:** https://github.com/nikagoci/Vein · **Audited at tag:** `lab9-eval-gate`, commit [`3bc5206`](https://github.com/nikagoci/Vein/tree/lab9-eval-gate) (`main` after PRs #5, #7 and #8)
 
-Status: Part A drafted from our own runs on 2026-12-03; A2 needs our hand verdicts. Part B is filled after Lab 10.
+Status: Part A drafted from our own runs on 2026-12-03 to 2026-12-05; A2 has five judge-scored answers with our verdicts. Part B is filled after Lab 10.
 
 ---
 
@@ -46,23 +46,26 @@ The merge button: merging was still available. `main` has no branch protection r
 
 ### A2 · Check the checker
 
-Judge model `nvidia/nemotron-3-ultra-550b-a55b:free`, answering model `recursive/flint-v1.1:free`. Five answers from the run at `evals/results/2026-12-03-1414-golden-live.json` (local, 6/10, made after commit `3c09941`, which saves each judge score and reason in the result file).
+Judge model `nvidia/nemotron-3-ultra-550b-a55b:free`, answering model `recursive/flint-v1.1:free`. Four answers (g1, g2, g4, g10) from the run at `evals/results/2026-12-03-1414-golden-live.json` (local, 6/10, made after commit `3c09941`, which saves each judge score and reason in the result file). The fifth, g3, from the golden check on pull request [#10](https://github.com/nikagoci/Vein/pull/10), [run 47317731620](https://github.com/nikagoci/Vein/actions/runs/47317731620) (CI, 6/10, 2026-12-05; result file `2026-12-05-1030-golden-live.json` from the run's `golden-results` artifact).
 
-How we filled this table: Saba (@Izmirku) read each answer next to the corpus paragraph it cites and wrote the verdict **before** seeing the judge's scores. The reasons are his, lightly shortened. TODO (team): Nika adds her own verdicts or confirms these.
+How we filled this table: Saba (@Izmirku) read each answer next to the corpus paragraph it cites and wrote the verdict **before** seeing the judge's scores. The reasons are his, lightly shortened. Nika (@nikagoci) read the g3 answer separately and gave the same verdict. TODO (team): Nika confirms g1, g2, g4 and g10.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
 | g1 | pass: answered correctly, cited the correct source | 1.00 | The answer directly matches the description in source [1]. | yes |
 | g2 | pass: the answer is right and cites the correct source | 1.00 | The answer correctly identifies rail fence as a transposition cipher, supported by source [1]. | yes |
 | g3 | pass: the answer was correct; it was flagged as a fail only because it did not contain the word "frequency" exactly (it says "frequencies") | not scored | The judge was not called: it only reads answers that passed the code checks, and this one failed `must_mention` first. We did not score it separately (the free daily limit was used up). | — |
+| g3 (2026-12-05) | pass: answered correctly and cited the correct sources (both from `vigenere.md`) | 1.00 | All claims in the answer are directly supported by the cited sources. | yes |
 | g4 | pass: correct answer, cites the correct source | 1.00 | The answer directly matches the content of source [1], which states that the keyword repeats along the message, causing the same plain letter to encrypt to different cipher letters. | yes |
 | g10 | pass: answered correctly, the answer reflects the source | 1.00 | The answer accurately reflects the source's explanation of the Vigenère keyword's function. | yes |
 
-**Agreement:** 4 of the 4 answers the judge scored (g1, g2, g4, g10: all 1.00, all pass by us). On g3 the disagreement was between us and our own code check, not the judge; see below.
+**Agreement:** 5 of the 5 answers the judge scored (g1, g2, g4, g10 from 2026-12-03 and g3 from 2026-12-05: all 1.00, all pass by us). In the 2026-12-03 run, g3 disagreed with our own code check, not the judge; see below. Five out of five agreeing, all on answers that were right, means we have not yet seen the judge catch a bad answer: every answer it scored was one we also passed.
 
-**What this taught us: the checker that was wrong was ours, not the judge.** In this run g3 failed the code check `must_mention: frequency` although the answer was right: it says "letter frequencies are flattened", and "frequencies" does not contain "frequency". The judge never saw it, because it only reads answers that passed the code checks. We changed the check to `frequenc` (commit on PR #5), which accepts "frequency" and "frequencies" and still fails an answer that gives another reason. The question itself did not change.
+**What this taught us: the checker that was wrong was ours, not the judge.** In this run g3 failed the code check `must_mention: frequency` although the answer was right: it says "letter frequencies are flattened", and "frequencies" does not contain "frequency". The judge never saw it, because it only reads answers that passed the code checks. We changed the check to `frequenc` (commit on PR #5), which accepts "frequency" and "frequencies" and still fails an answer that gives another reason. The question itself did not change. In the 2026-12-05 run the answer again said "letter frequencies are flattened", and g3 passed the code checks and reached the judge (row g3 (2026-12-05) above).
 
 **The gate is flaky at 0.70.** Three runs of the same code: 7/10 (local), 7/10 (CI, green run), 6/10 (this run). The g3 check caused the drop, but the deeper problem is the margin: with g6, g7 and g8 failing in every run, one more failure of any kind turns the gate red. Raising the pass rate by fixing retrieval (A4) is the real fix; lowering the threshold is not an option.
+
+It happened again on 2026-12-05. Pull request [#10](https://github.com/nikagoci/Vein/pull/10) changes only `evals/redteam.py`, `logs/usage.jsonl` and one header line of this file; it does not touch retrieval, the prompt or `check_citations()`. Its golden check, [run 47317731620](https://github.com/nikagoci/Vein/actions/runs/47317731620), went red at 6/10: g6, g7 and g8 as always, plus g4 (`vigenere key repeat`), which passed in the green run. g4's paragraphs were retrieved above the threshold, so the model was called, and then `check_citations()` rejected its answer and Vein refused. The result file records only "refused": the rejected answer and the reason are not saved, so we cannot show which sentence failed the check. That is a gap in our own logging, and we note it for B1. Re-running would have spent about 20 of the 50 free requests a day for a different roll of the same dice, so we decided to merge #10 with the check red, knowing why it was red. `main` has no branch protection, so nothing stopped the merge; the decision and this note are the only record of it.
 
 ### A3 · The set
 
