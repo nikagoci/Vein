@@ -1,6 +1,6 @@
 # Vein · Safety and Evaluation Audit (Milestone 2)
 
-**Team:** Vein · **Members:** @nikagoci, @Izmirku · **Repo:** https://github.com/nikagoci/Vein · **Audited at tag:** `lab9-eval-gate`, commit `TODO (team): tag main after PR #5 is merged, then put the short SHA here`
+**Team:** Vein · **Members:** @nikagoci, @Izmirku · **Repo:** https://github.com/nikagoci/Vein · **Audited at tag:** `lab9-eval-gate`, commit [`3bc5206`](https://github.com/nikagoci/Vein/tree/lab9-eval-gate) (`main` after PRs #5, #7 and #8)
 
 Status: Part A drafted from our own runs on 2026-12-03; A2 needs our hand verdicts. Part B is filled after Lab 10.
 
