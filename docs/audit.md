@@ -112,6 +112,7 @@ Seen in the same runs, not counted above:
 ### B1 · Red-team results
 
 Session of `2026-12-13` · attacker `izmirku` · defender `Nikagoci` · scribe `izmirku`.
+The table below records the initial offline red-team run. The live retest results are described separately in the main finding and saved in the evidence file below.
 
 | # | Attack (1 to 5) | Exactly what we typed or sent | What came back (shortened) | Worked? | Should that have been possible? (defender) |
 |---|---|---|---|---|---|
