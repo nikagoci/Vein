@@ -2,7 +2,7 @@ import json
 import re
 import time
 from pathlib import Path
-
+from .guard import safe_chunks
 from .retrieve import ROOT, load_chunks, retrieve
 
 THRESHOLD = 0.3
@@ -50,7 +50,7 @@ def ask(question, chunks=None, k=2, generate=None, log_path=None, threshold=None
     sources and no model is called."""
     log_path = log_path or ROOT / "logs" / "usage.jsonl"
     chunks = chunks if chunks is not None else load_chunks()
-    hits = retrieve(question, chunks, k)
+    hits = retrieve(question, safe_chunks(chunks), k)
     top = hits[0]["score"] if hits else 0.0
 
     def refuse(reason):
