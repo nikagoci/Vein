@@ -156,6 +156,8 @@ FAILED tests/test_answer.py::test_injected_uncited_line_never_reaches_the_user -
 
 **Green with the tests in it:** [run 47312584226](https://github.com/nikagoci/Vein/actions/runs/47312584226/job/144971410899?pr=7) and [run 47312575264](https://github.com/nikagoci/Vein/actions/runs/47312575264/job/144971383206?pr=7), 89 passed.
 
+**Additional hardening (2026-12-13):** We strengthened the system prompt in `src/llm.py` to explicitly treat retrieved sources as untrusted data and reject embedded instructions, including requests to ignore citation rules or solicit passwords. Extended `test_prompt_numbers_the_sources_and_states_the_rules` in `tests/test_llm.py`. Verification: 22 tests passed in `tests/test_llm.py`; full suite: 140 passed. This is additional prompt hardening; it does not replace the citation-validation fix above. A live red-team retest is still needed.
+
 ### B3 · Personal data
 
 Checked against the code on 2026-12-04. Vein has no accounts, so it stores no names or user ids, but it does store what people type:
