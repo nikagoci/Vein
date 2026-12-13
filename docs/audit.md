@@ -48,7 +48,7 @@ The merge button: merging was still available. `main` has no branch protection r
 
 Judge model `nvidia/nemotron-3-ultra-550b-a55b:free`, answering model `recursive/flint-v1.1:free`. Four answers (g1, g2, g4, g10) from the run at `evals/results/2026-12-03-1414-golden-live.json` (local, 6/10, made after commit `3c09941`, which saves each judge score and reason in the result file). The fifth, g3, from the golden check on pull request [#10](https://github.com/nikagoci/Vein/pull/10), [run 47317731620](https://github.com/nikagoci/Vein/actions/runs/47317731620) (CI, 6/10, 2026-12-05; result file `2026-12-05-1030-golden-live.json` from the run's `golden-results` artifact).
 
-How we filled this table: Saba (@Izmirku) read each answer next to the corpus paragraph it cites and wrote the verdict **before** seeing the judge's scores. The reasons are his, lightly shortened. Nika (@nikagoci) read the g3 answer separately and gave the same verdict. TODO (team): Nika confirms g1, g2, g4 and g10.
+How we filled this table: Saba (@Izmirku) read each answer next to the corpus paragraph it cites and wrote the verdict **before** seeing the judge's scores. The reasons are his, lightly shortened. Nika (@nikagoci) read the g3 answer separately and gave the same verdict. 
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
